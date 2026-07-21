@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ff6b9d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RARA FIT">
+<link rel="manifest" href="manifest.json">
+<title>RARA FIT</title>
+<style>
+:root {
+  --pink:   #ff6b9d;
+  --coral:  #ff8c69;
+  --orange: #ffb347;
+  --yellow: #ffe066;
+  --mint:   #3ddcb0;
+  --cyan:   #4fc3f7;
+  --purple: #b388ff;
+  --violet: #9c6bff;
+  --bg:     #1a0a2e;
+  --bg2:    #220d3a;
+  --card:   rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.12);
+  --text:   #fff;
+  --muted:  rgba(255,255,255,0.5);
+  --radius: 20px;
+  --radius-sm: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: 'Segoe UI', -apple-system, sans-serif; overflow: hidden; }
+body {
+  background: linear-gradient(160deg, #1a0a2e 0%, #2d1b69 35%, #1a3a4a 65%, #0d2e1a 100%);
+  color: var(--text); min-height: 100vh;
+}
+#app { display: flex; flex-direction: column; height: 100dvh; }
+
+/* ── 헤더 ── */
+#header {
+  background: linear-gradient(135deg, #ff6b9d 0%, #c44dff 45%, #4fc3f7 100%);
+  padding: 16px 20px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; position: relative; overflow: hidden;
+}
+#header::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 75% 50%, rgba(255,255,255,0.18) 0%, transparent 60%);
+}
+#header .logo { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.25); position: relative; }
+#header .logo span { color: var(--yellow); }
+#header .date-str { font-size: 11px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+#header .streak-box { text-align: right; position: relative; }
+#header .streak-num { font-size: 20px; font-weight: 900; color: #fff; }
+#header .streak-lbl { font-size: 10px; color: rgba(255,255,255,0.7); }
+
+/* ── 페이지 ── */
+#pages { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.page { display: none; padding: 16px 14px; }
+.page.active { display: block; }
+
+/* ── 하단 탭 ── */
+#tabbar {
+  background: rgba(20, 8, 48, 0.96); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border); display: flex; flex-shrink: 0;
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0 14px; gap: 3px; cursor: pointer;
+  color: var(--muted); font-size: 10px; border: none; background: none;
+  transition: color 0.2s; position: relative;
+}
+.tab.active { color: var(--pink); }
+.tab.active::before {
+  content: ''; position: absolute; top: 0; left: 25%; right: 25%;
+  height: 2px; border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+}
+.tab svg { width: 22px; height: 22px; }
+
+/* ── 요약 그리드 ── */
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.summary-item {
+  border-radius: var(--radius-sm); padding: 14px 8px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.summary-item:nth-child(1) { background: linear-gradient(135deg, #ff6b9d, #c44dff); }
+.summary-item:nth-child(2) { background: linear-gradient(135deg, #ffb347, #ff6b9d); }
+.summary-item:nth-child(3) { background: linear-gradient(135deg, #3ddcb0, #4fc3f7); }
+.summary-item .num { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.summary-item .lbl { font-size: 10px; color: rgba(255,255,255,0.85); margin-top: 2px; font-weight: 700; }
+
+/* ── 카드 ── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; backdrop-filter: blur(10px); }
+.card-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+/* ── 체크 버튼 ── */
+.check-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.check-btn {
+  flex: 1; padding: 12px 6px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: rgba(255,255,255,0.05);
+  color: var(--muted); font-size: 12px; font-weight: 800;
+  cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.check-btn.on {
+  border-color: var(--mint); color: #fff;
+  background: linear-gradient(135deg, rgba(61,220,176,0.3), rgba(79,195,247,0.2));
+  box-shadow: 0 0 16px rgba(61,220,176,0.3);
+}
+
+/* ── 주간 캘린더 ── */
+.week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.day-cell { text-align: center; padding: 4px 2px; }
+.day-cell .day-name { font-size: 10px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+.day-cell .day-dot {
+  width: 30px; height: 30px; border-radius: 50%; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+  background: rgba(255,255,255,0.08); color: var(--muted);
+}
+.day-cell .day-dot.worked {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff; box-shadow: 0 4px 12px rgba(255,107,157,0.5);
+}
+.day-cell .day-dot.today { outline: 2.5px solid var(--yellow); outline-offset: 2px; color: var(--yellow); }
+.day-cell .day-dot.worked.today { color: #fff; }
+
+/* ── 빅 버튼 ── */
+.big-btn {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--pink), var(--violet));
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-size: 15px; font-weight: 900;
+  cursor: pointer; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 24px rgba(255,107,157,0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.big-btn:active { transform: scale(0.97); box-shadow: 0 4px 12px rgba(255,107,157,0.3); }
+
+/* ── 운동 타입 그리드 ── */
+.type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.type-btn {
+  padding: 10px 4px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: rgba(255,255,255,0.05);
+  color: var(--muted); font-size: 11px; font-weight: 800;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.type-btn .icon { font-size: 20px; display: block; margin-bottom: 3px; }
+.type-btn.selected {
+  border-color: var(--pink); color: #fff;
+  background: linear-gradient(135deg, rgba(255,107,157,0.3), rgba(196,77,255,0.2));
+  box-shadow: 0 0 14px rgba(255,107,157,0.3);
+}
+
+/* ── 입력 필드 ── */
+.field { margin-bottom: 12px; }
+.field label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 800; letter-spacing: 0.5px; }
+.field input, .field textarea, .field select {
+  width: 100%; padding: 12px 14px;
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); color: #fff; font-size: 14px; outline: none;
+  transition: border-color 0.2s;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--pink); }
+.field textarea { resize: vertical; min-height: 70px; }
+.field select option { background: #2d1b69; }
+
+/* ── 사진 업로드 ── */
+.photo-upload-area {
+  border: 2px dashed var(--border); border-radius: var(--radius-sm);
+  padding: 16px; text-align: center; cursor: pointer;
+  color: var(--muted); font-size: 12px; font-weight: 700;
+  transition: border-color 0.2s; position: relative;
+}
+.photo-upload-area:hover { border-color: var(--pink); color: var(--pink); }
+.photo-upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.photo-preview { width: 100%; border-radius: var(--radius-sm); margin-top: 8px; max-height: 160px; object-fit: cover; display: none; }
+
+/* ── 운동 로그 ── */
+.log-item {
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); margin-bottom: 10px; overflow: hidden;
+  border-left: 3px solid transparent;
+}
+.log-item-top { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.log-icon { font-size: 24px; flex-shrink: 0; }
+.log-info { flex: 1; min-width: 0; }
+.log-type { font-weight: 900; font-size: 14px; }
+.log-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.log-del { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; }
+.log-photo { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+.log-memo { padding: 8px 12px 10px; font-size: 12px; color: rgba(255,255,255,0.6); border-top: 1px solid var(--border); }
+
+.log-item[data-type="수영"]  { border-left-color: #4fc3f7; }
+.log-item[data-type="등산"]  { border-left-color: #3ddcb0; }
+.log-item[data-type="러닝"]  { border-left-color: #ff6b9d; }
+.log-item[data-type="걷기"]  { border-left-color: #ffb347; }
+.log-item[data-type="근력"]  { border-left-color: #b388ff; }
+.log-item[data-type="자전거"]{ border-left-color: #ffe066; }
+.log-item[data-type="요가"]  { border-left-color: #ff8c69; }
+.log-item[data-type="기타"]  { border-left-color: #c44dff; }
+
+/* ── 배지 ── */
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; margin-left: 4px; }
+.badge-green  { background: rgba(61,220,176,0.2); color: var(--mint); }
+.badge-orange { background: rgba(255,179,71,0.2);  color: var(--orange); }
+.badge-pink   { background: rgba(255,107,157,0.2); color: var(--pink); }
+
+/* ── 허리 ── */
+.waist-display { text-align: center; padding: 8px 0 16px; }
+.waist-display .big-num {
+  font-size: 60px; font-weight: 900; line-height: 1;
+  background: linear-gradient(135deg, var(--mint), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.waist-display .unit { font-size: 18px; color: var(--muted); }
+.waist-display .diff { font-size: 13px; margin-top: 8px; font-weight: 700; }
+#waist-chart { width: 100%; height: 130px; }
+
+/* ── 진행률 ── */
+.stat-bar-wrap { margin-bottom: 10px; }
+.stat-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+.stat-bar-bg { height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--mint), var(--cyan)); transition: width 0.8s cubic-bezier(.34,1.56,.64,1); }
+
+/* ── 목표 박스 ── */
+.goal-row { display: flex; gap: 12px; margin-bottom: 14px; }
+.goal-box { flex: 1; border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+.goal-box:first-child { background: linear-gradient(135deg, rgba(61,220,176,0.2), rgba(79,195,247,0.15)); border: 1px solid rgba(61,220,176,0.3); }
+.goal-box:last-child  { background: linear-gradient(135deg, rgba(255,107,157,0.2), rgba(196,77,255,0.15)); border: 1px solid rgba(255,107,157,0.3); }
+.goal-box .glabel { font-size: 10px; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+.goal-box .gval { font-size: 22px; font-weight: 900; }
+
+.waist-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.waist-row:last-child { border-bottom: none; }
+
+/* ── AI 코치 ── */
+.coach-header {
+  background: linear-gradient(135deg, rgba(255,107,157,0.15), rgba(196,77,255,0.12));
+  border: 1px solid rgba(255,107,157,0.3);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+}
+.coach-bubble {
+  background: rgba(255,255,255,0.07); border-radius: 14px; padding: 14px;
+  font-size: 13px; line-height: 1.8; color: #fff; white-space: pre-wrap;
+  min-height: 80px; border: 1px solid var(--border);
+}
+.chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.coach-chip {
+  padding: 10px 8px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); background: rgba(255,255,255,0.07);
+  color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; text-align: center;
+}
+.coach-chip:active { background: linear-gradient(135deg, var(--pink), var(--violet)); border-color: transparent; }
+
+/* ── 모달 ── */
+#modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); z-index: 100;
+  align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+#modal-overlay.open { display: flex; }
+#modal {
+  background: linear-gradient(180deg, #2d1b69 0%, #1a0a2e 100%);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px 40px; width: 100%; max-width: 480px;
+  max-height: 92dvh; overflow-y: auto;
+  border-top: 1px solid rgba(255,107,157,0.3);
+}
+.modal-handle {
+  width: 44px; height: 4px;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  border-radius: 2px; margin: 0 auto 18px;
+}
+.modal-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; }
+
+/* ── 허리 모달 ── */
+#waist-modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); z-index: 100;
+  align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+#waist-modal-overlay.open { display: flex; }
+#waist-modal {
+  background: linear-gradient(180deg, #0d3a2e 0%, #1a0a2e 100%);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px 40px; width: 100%; max-width: 480px;
+  border-top: 1px solid rgba(61,220,176,0.3);
+}
+
+/* ── 섹션 헤더 ── */
+.section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-hdr h2 { font-size: 18px; font-weight: 900; }
+.section-hdr .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.add-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: linear-gradient(135deg, var(--pink), var(--violet));
+  color: #fff; font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(255,107,157,0.4);
+}
+
+/* ── 필터 ── */
+.filter-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  padding: 7px 14px; border-radius: 20px; white-space: nowrap;
+  border: 1.5px solid var(--border); background: rgba(255,255,255,0.07);
+  color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.filter-chip.active { background: linear-gradient(135deg, var(--pink), var(--violet)); border-color: transparent; color: #fff; }
+
+/* ── 빈 상태 ── */
+.empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+.empty-state .emoji { font-size: 48px; margin-bottom: 10px; }
+.empty-state p { font-size: 13px; line-height: 1.6; }
+
+/* ── 토스트 ── */
+#toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: linear-gradient(135deg, var(--pink), var(--violet));
+  color: #fff; padding: 11px 22px; border-radius: 24px;
+  font-size: 13px; font-weight: 800; opacity: 0;
+  transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 200;
+  white-space: nowrap; box-shadow: 0 8px 24px rgba(255,107,157,0.5);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.3); border-radius: 2px; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="header">
+    <div>
+      <div class="logo">RARA <span>FIT</span> ✨</div>
+      <div class="date-str" id="header-date"></div>
+    </div>
+    <div class="streak-box">
+      <div class="streak-num">🔥 <span id="streak-num">0</span>일</div>
+      <div class="streak-lbl">연속 운동 중!</div>
+    </div>
+  </div>
+
+  <div id="pages">
+
+    <!-- 홈 -->
+    <div class="page active" id="page-home">
+      <div class="summary-grid">
+        <div class="summary-item"><div class="num" id="home-workouts">0</div><div class="lbl">🏃 이번주</div></div>
+        <div class="summary-item"><div class="num" id="home-min">0</div><div class="lbl">⏱️ 총 분</div></div>
+        <div class="summary-item"><div class="num" id="home-waist">-</div><div class="lbl">📏 허리 cm</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💧 오늘 체크</div>
+        <div class="check-row">
+          <button class="check-btn" id="chk-water" onclick="toggleCheck('water')">💧 물 2L</button>
+          <button class="check-btn" id="chk-sugar" onclick="toggleCheck('sugar')">🚫 당 줄이기</button>
+        </div>
+        <div class="check-row">
+          <button class="check-btn" id="chk-core" onclick="toggleCheck('core')">🔥 코어 루틴</button>
+          <button class="check-btn" id="chk-sleep" onclick="toggleCheck('sleep')">😴 숙면 7h+</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 이번 주</div>
+        <div class="week-row" id="week-row"></div>
+      </div>
+      <button class="big-btn" onclick="openModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="18" height="18"><path d="M12 5v14M5 12h14"/></svg>
+        운동 기록하기
+      </button>
+    </div>
+
+    <!-- 기록 -->
+    <div class="page" id="page-log">
+      <div class="section-hdr">
+        <div><h2>운동 기록 💪</h2><div class="sub" id="log-count">총 0건</div></div>
+        <button class="add-btn" onclick="openModal()">+</button>
+      </div>
+      <div class="filter-row" id="filter-row"></div>
+      <div id="log-list"></div>
+    </div>
+
+    <!-- 허리 -->
+    <div class="page" id="page-waist">
+      <div class="section-hdr">
+        <div><h2>허리둘레 📏</h2><div class="sub">꾸준히 재자!</div></div>
+        <button class="add-btn" onclick="openWaistModal()">+</button>
+      </div>
+      <div class="card">
+        <div class="waist-display">
+          <div class="big-num" id="waist-current">--</div>
+          <span class="unit">cm</span>
+          <div class="diff" id="waist-diff"></div>
+        </div>
+        <canvas id="waist-chart"></canvas>
+      </div>
+      <div class="goal-row">
+        <div class="goal-box"><div class="glabel">현재</div><div class="gval" id="waist-cur-s" style="color:var(--mint)">--</div></div>
+        <div class="goal-box"><div class="glabel">목표</div><div class="gval" id="waist-goal-s" style="color:var(--pink)">--</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎯 목표 설정</div>
+        <div class="field"><label>목표 허리둘레 (cm)</label><input type="number" id="waist-goal-input" placeholder="예: 72" onchange="saveGoal()"></div>
+        <div class="stat-bar-wrap" id="waist-progress-wrap" style="display:none">
+          <div class="stat-bar-label"><span>목표 달성률</span><span id="waist-pct">0%</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" id="waist-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 측정 기록</div>
+        <div id="waist-list"></div>
+      </div>
+    </div>
+
+    <!-- 코치 -->
+    <div class="page" id="page-coach">
+      <div class="section-hdr"><h2>AI 코치 🤖</h2></div>
+      <div class="coach-header">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🤖</div>
+          <div>
+            <div style="font-weight:900;font-size:14px">RARA 코치</div>
+            <div style="font-size:11px;color:var(--mint);font-weight:700">● 항상 응원해요!</div>
+          </div>
+        </div>
+        <div class="coach-bubble" id="coach-msg">안녕하세요! 저는 RARA 운동 코치예요 💪✨
+운동 기록을 분석해서 맞춤 조언을 드릴게요.
+아래 버튼을 눌러 원하는 조언을 받아봐요!</div>
+        <div class="chip-grid">
+          <button class="coach-chip" onclick="getCoachAdvice('weekly')">📊 이번 주 분석</button>
+          <button class="coach-chip" onclick="getCoachAdvice('next')">📝 다음 운동 추천</button>
+          <button class="coach-chip" onclick="getCoachAdvice('waist')">📏 허리 관리 팁</button>
+          <button class="coach-chip" onclick="getCoachAdvice('motivation')">🔥 동기부여!</button>
+          <button class="coach-chip" onclick="getCoachAdvice('core')">💪 코어 루틴</button>
+          <button class="coach-chip" onclick="getCoachAdvice('diet')">🥗 식단 팁</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Claude에 붙여넣기</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6">내 운동 데이터가 담긴 프롬프트를 복사해서 Claude에 붙여넣어 더 자세한 코칭을 받아봐요! 🚀</p>
+        <button class="big-btn" style="background:linear-gradient(135deg,#0f766e,#0d9488);box-shadow:0 8px 24px rgba(13,148,136,0.4)" onclick="copyCoachPrompt()">
+          📋 나의 데이터로 Claude 프롬프트 복사
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="tabbar">
+    <button class="tab active" onclick="switchTab('home',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>홈
+    </button>
+    <button class="tab" onclick="switchTab('log',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>기록
+    </button>
+    <button class="tab" onclick="switchTab('waist',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>허리
+    </button>
+    <button class="tab" onclick="switchTab('coach',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>코치
+    </button>
+  </div>
+</div>
+
+<!-- 운동 모달 -->
+<div id="modal-overlay" onclick="closeModalOverlay(event)">
+  <div id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🏋️ 운동 기록하기</div>
+    <div class="card-title">운동 종류 선택</div>
+    <div class="type-grid">
+      <button class="type-btn" onclick="selectType('수영',this)"><span class="icon">🏊</span>수영</button>
+      <button class="type-btn" onclick="selectType('등산',this)"><span class="icon">⛰️</span>등산</button>
+      <button class="type-btn" onclick="selectType('러닝',this)"><span class="icon">🏃</span>러닝</button>
+      <button class="type-btn" onclick="selectType('걷기',this)"><span class="icon">🚶</span>걷기</button>
+      <button class="type-btn" onclick="selectType('근력',this)"><span class="icon">💪</span>근력</button>
+      <button class="type-btn" onclick="selectType('자전거',this)"><span class="icon">🚴</span>자전거</button>
+      <button class="type-btn" onclick="selectType('요가',this)"><span class="icon">🧘</span>요가</button>
+      <button class="type-btn" onclick="selectType('기타',this)"><span class="icon">✨</span>기타</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label>날짜</label><input type="date" id="ex-date"></div>
+      <div class="field"><label>시간 (분)</label><input type="number" id="ex-min" placeholder="30" min="1"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>거리 km (선택)</label><input type="number" id="ex-dist" placeholder="0.0" step="0.1"></div>
+      <div class="field"><label>강도</label>
+        <select id="ex-intensity">
+          <option value="가볍게">🟢 가볍게</option>
+          <option value="보통" selected>🟡 보통</option>
+          <option value="강하게">🔴 강하게</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>메모 (선택)</label><textarea id="ex-memo" placeholder="오늘 어땠어? 기분, 기록 등 남겨봐요 😊"></textarea></div>
+    <div class="field">
+      <label>📸 오늘의 사진 (선택)</label>
+      <div class="photo-upload-area" id="upload-area">
+        <div id="upload-placeholder">📷 사진 선택 또는 카메라로 찍기<div style="font-size:10px;margin-top:4px;opacity:0.6">운동 인증샷을 남겨봐요!</div></div>
+        <input type="file" id="ex-photo" accept="image/*" capture="environment" onchange="previewPhoto(event)">
+        <img id="photo-preview" class="photo-preview">
+      </div>
+      <button id="remove-photo-btn" style="display:none;margin-top:6px;background:none;border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;font-size:11px;cursor:pointer;font-weight:700" onclick="removePhoto()">✕ 사진 제거</button>
+    </div>
+    <button class="big-btn" onclick="saveWorkout()">💾 저장하기</button>
+  </div>
+</div>
+
+<!-- 허리 모달 -->
+<div id="waist-modal-overlay" onclick="closeWaistOverlay(event)">
+  <div id="waist-modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📏 허리둘레 기록</div>
+    <div class="row2">
+      <div class="field"><label>날짜</label><input type="date" id="waist-date"></div>
+      <div class="field"><label>허리둘레 (cm)</label><input type="number" id="waist-val" placeholder="78.5" step="0.1"></div>
+    </div>
+    <div class="field"><label>메모 (선택)</label><input type="text" id="waist-note" placeholder="아침 공복, 저녁 식후 등"></div>
+    <button class="big-btn" style="background:linear-gradient(135deg,var(--mint),var(--cyan));box-shadow:0 8px 24px rgba(61,220,176,0.4)" onclick="saveWaist()">💾 저장하기</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let data = { workouts: [], waist: [], goal: null, checks: {}, streak: 0 };
+const ICONS = { 수영:'🏊', 등산:'⛰️', 러닝:'🏃', 걷기:'🚶', 근력:'💪', 자전거:'🚴', 요가:'🧘', 기타:'✨' };
+const FILTERS = ['전체','수영','등산','러닝','걷기','근력','자전거','요가','기타'];
+
+function save() { try { localStorage.setItem('rara_fit_v2', JSON.stringify(data)); } catch(e) {} }
+function load() { try { const s = localStorage.getItem('rara_fit_v2'); if (s) data = {...data,...JSON.parse(s)}; } catch(e) {} }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+let currentTab = 'home';
+function switchTab(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active'); currentTab = name;
+  if (name==='home') renderHome();
+  if (name==='log') renderLog();
+  if (name==='waist') renderWaist();
+}
+
+function renderHome() {
+  const now = new Date(), days = ['일','월','화','수','목','금','토'];
+  document.getElementById('header-date').textContent =
+    `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+  const wd = getWeekDates(), ww = data.workouts.filter(w => wd.includes(w.date));
+  document.getElementById('home-workouts').textContent = ww.length;
+  document.getElementById('home-min').textContent = ww.reduce((s,w)=>s+(w.min||0),0);
+  const lw = data.waist.slice(-1)[0];
+  document.getElementById('home-waist').textContent = lw ? lw.val : '-';
+  calcStreak(); document.getElementById('streak-num').textContent = data.streak;
+  const tc = data.checks[today()] || {};
+  ['water','sugar','core','sleep'].forEach(k => document.getElementById('chk-'+k).classList.toggle('on',!!tc[k]));
+  renderWeek(wd);
+}
+
+function getWeekDates() {
+  const now = new Date(), day = now.getDay();
+  const mon = new Date(now); mon.setDate(now.getDate()-(day===0?6:day-1));
+  return Array.from({length:7},(_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return d.toISOString().split('T')[0]; });
+}
+
+function renderWeek(wd) {
+  const dn = ['월','화','수','목','금','토','일'];
+  const worked = new Set(data.workouts.map(w=>w.date));
+  document.getElementById('week-row').innerHTML = wd.map((d,i)=>`
+    <div class="day-cell">
+      <div class="day-name">${dn[i]}</div>
+      <div class="day-dot ${worked.has(d)?'worked':''} ${d===today()?'today':''}">${parseInt(d.split('-')[2])}</div>
+    </div>`).join('');
+}
+
+function calcStreak() {
+  const worked = new Set(data.workouts.map(w=>w.date));
+  let streak=0, d=new Date();
+  while(true){ const ds=d.toISOString().split('T')[0]; if(worked.has(ds)){streak++;d.setDate(d.getDate()-1);}else break; }
+  data.streak=streak;
+}
+
+function toggleCheck(key) {
+  const t=today(); if(!data.checks[t]) data.checks[t]={};
+  data.checks[t][key]=!data.checks[t][key]; save(); renderHome();
+  const L={water:'💧 물 2L',sugar:'🚫 당 줄이기',core:'🔥 코어 루틴',sleep:'😴 숙면 7h+'};
+  showToast(data.checks[t][key]?L[key]+' ✔️':L[key]+' 해제');
+}
+
+let selectedType='', photoData=null;
+
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('ex-date').value=today();
+  ['ex-min','ex-dist','ex-memo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ex-intensity').value='보통';
+  selectedType=''; photoData=null;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('photo-preview').style.display='none';
+  document.getElementById('upload-placeholder').style.display='';
+  document.getElementById('remove-photo-btn').style.display='none';
+  document.getElementById('ex-photo').value='';
+}
+
+function closeModalOverlay(e) {
+  if(e.target===document.getElementById('modal-overlay')) document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function selectType(t,el) {
+  selectedType=t;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function previewPhoto(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    photoData=ev.target.result;
+    const img=document.getElementById('photo-preview');
+    img.src=photoData; img.style.display='block';
+    document.getElementById('upload-placeholder').style.display='none';
+    document.getElementById('remove-photo-btn').style.display='';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto() {
+  photoData=null;
+  document.getElementById('photo-preview').style.display='none';
+  document.getElementById('upload-placeholder').style.display='';
+  document.getElementById('remove-photo-btn').style.display='none';
+  document.getElementById('ex-photo').value='';
+}
+
+function saveWorkout() {
+  if(!selectedType){showToast('운동 종류를 선택해주세요!');return;}
+  const min=parseInt(document.getElementById('ex-min').value);
+  if(!min||min<1){showToast('운동 시간을 입력해주세요!');return;}
+  data.workouts.unshift({id:Date.now(),type:selectedType,date:document.getElementById('ex-date').value,
+    min,dist:parseFloat(document.getElementById('ex-dist').value)||0,
+    intensity:document.getElementById('ex-intensity').value,
+    memo:document.getElementById('ex-memo').value.trim(),photo:photoData});
+  save(); document.getElementById('modal-overlay').classList.remove('open');
+  showToast('✅ 운동 기록 완료! 최고예요 🎉');
+  if(currentTab==='home') renderHome();
+  if(currentTab==='log') renderLog();
+}
+
+let currentFilter='전체';
+
+function buildFilters() {
+  document.getElementById('filter-row').innerHTML = FILTERS.map(f=>
+    `<button class="filter-chip${f==='전체'?' active':''}" onclick="filterLog('${f}',this)">${f==='전체'?'전체':(ICONS[f]||'')+'  '+f}</button>`
+  ).join('');
+}
+
+function filterLog(f,el) {
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); renderLog();
+}
+
+function renderLog() {
+  const list=currentFilter==='전체'?data.workouts:data.workouts.filter(w=>w.type===currentFilter);
+  document.getElementById('log-count').textContent=`총 ${list.length}건`;
+  const el=document.getElementById('log-list');
+  if(!list.length){
+    el.innerHTML=`<div class="empty-state"><div class="emoji">🏃</div><p>아직 기록이 없어요!<br>지금 바로 첫 운동을 기록해볼까요? 💪</p></div>`;
+    return;
+  }
+  const iC={가볍게:'badge-green',보통:'badge-orange',강하게:'badge-pink'};
+  el.innerHTML=list.map(w=>`
+    <div class="log-item" data-type="${w.type}">
+      <div class="log-item-top">
+        <div class="log-icon">${ICONS[w.type]||'✨'}</div>
+        <div class="log-info">
+          <div class="log-type">${w.type}<span class="badge ${iC[w.intensity]||''}">${w.intensity}</span></div>
+          <div class="log-meta">${w.date} · ${w.min}분${w.dist?' · '+w.dist+'km':''}</div>
+        </div>
+        <button class="log-del" onclick="deleteWorkout(${w.id})">×</button>
+      </div>
+      ${w.photo?`<img class="log-photo" src="${w.photo}" loading="lazy">`:''}
+      ${w.memo?`<div class="log-memo">💬 ${w.memo}</div>`:''}
+    </div>`).join('');
+}
+
+function deleteWorkout(id) {
+  data.workouts=data.workouts.filter(w=>w.id!==id);
+  save(); renderLog(); if(currentTab==='home') renderHome(); showToast('삭제됐어요');
+}
+
+function openWaistModal() {
+  document.getElementById('waist-modal-overlay').classList.add('open');
+  document.getElementById('waist-date').value=today();
+  document.getElementById('waist-val').value='';
+  document.getElementById('waist-note').value='';
+}
+
+function closeWaistOverlay(e) {
+  if(e.target===document.getElementById('waist-modal-overlay')) document.getElementById('waist-modal-overlay').classList.remove('open');
+}
+
+function saveWaist() {
+  const val=parseFloat(document.getElementById('waist-val').value);
+  if(!val||val<40||val>200){showToast('올바른 수치를 입력해주세요!');return;}
+  data.waist.push({id:Date.now(),date:document.getElementById('waist-date').value,val,note:document.getElementById('waist-note').value.trim()});
+  data.waist.sort((a,b)=>a.date.localeCompare(b.date));
+  save(); document.getElementById('waist-modal-overlay').classList.remove('open');
+  showToast('✅ 허리둘레 기록 완료!'); renderWaist();
+}
+
+function saveGoal() {
+  const g=parseFloat(document.getElementById('waist-goal-input').value);
+  if(g>0){data.goal=g;save();renderWaist();}
+}
+
+function renderWaist() {
+  const list=data.waist, cur=list.slice(-1)[0], prev=list.slice(-2,-1)[0];
+  document.getElementById('waist-current').textContent=cur?cur.val:'--';
+  document.getElementById('waist-cur-s').textContent=cur?cur.val+' cm':'--';
+  document.getElementById('waist-goal-s').textContent=data.goal?data.goal+' cm':'미설정';
+  if(data.goal&&!document.getElementById('waist-goal-input').value) document.getElementById('waist-goal-input').value=data.goal;
+  if(cur&&prev){
+    const d=(cur.val-prev.val).toFixed(1);
+    document.getElementById('waist-diff').innerHTML=`<span style="color:${d>0?'#f87171':'var(--mint)'}">${d>0?'▲':'▼'} ${Math.abs(d)} cm</span> 전 측정 대비`;
+  }
+  if(data.goal&&cur){
+    const first=list[0]?.val||cur.val;
+    const pct=Math.min(100,Math.max(0,Math.round((first-cur.val)/(first-data.goal)*100)));
+    document.getElementById('waist-progress-wrap').style.display='';
+    document.getElementById('waist-pct').textContent=pct+'%';
+    setTimeout(()=>{document.getElementById('waist-bar').style.width=pct+'%';},100);
+  } else { document.getElementById('waist-progress-wrap').style.display='none'; }
+  const wl=document.getElementById('waist-list');
+  if(!list.length){wl.innerHTML=`<div class="empty-state"><div class="emoji">📏</div><p>아직 기록이 없어요!</p></div>`;}
+  else{wl.innerHTML=[...list].reverse().map(w=>`
+    <div class="waist-row">
+      <div><span style="font-weight:800;font-size:15px">${w.val} cm</span><span style="font-size:11px;color:var(--muted);margin-left:8px">${w.date}${w.note?' · '+w.note:''}</span></div>
+      <button class="log-del" onclick="deleteWaist(${w.id})">×</button>
+    </div>`).join('');}
+  drawWaistChart();
+}
+
+function deleteWaist(id){data.waist=data.waist.filter(w=>w.id!==id);save();renderWaist();}
+
+function drawWaistChart() {
+  const canvas=document.getElementById('waist-chart'),ctx=canvas.getContext('2d');
+  const list=data.waist.slice(-12);
+  const W=canvas.offsetWidth||300,H=130;
+  canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,W,H);
+  if(list.length<2){ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('2개 이상 기록하면 그래프가 나타나요 📈',W/2,H/2);return;}
+  const vals=list.map(w=>w.val),mn=Math.min(...vals)-2,mx=Math.max(...vals)+2;
+  const p={l:28,r:10,t:14,b:20},gW=W-p.l-p.r,gH=H-p.t-p.b;
+  const xOf=i=>p.l+i/(list.length-1)*gW, yOf=v=>p.t+(1-(v-mn)/(mx-mn))*gH;
+  if(data.goal&&data.goal>=mn&&data.goal<=mx){
+    const gy=yOf(data.goal);ctx.strokeStyle='#3ddcb0';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(p.l,gy);ctx.lineTo(p.l+gW,gy);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle='#3ddcb0';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('목표',p.l,gy-4);
+  }
+  const grad=ctx.createLinearGradient(0,p.t,0,p.t+gH);
+  grad.addColorStop(0,'rgba(255,107,157,0.3)');grad.addColorStop(1,'rgba(255,107,157,0)');
+  ctx.beginPath();ctx.moveTo(xOf(0),yOf(list[0].val));
+  list.forEach((w,i)=>i>0&&ctx.lineTo(xOf(i),yOf(w.val)));
+  ctx.lineTo(xOf(list.length-1),p.t+gH);ctx.lineTo(xOf(0),p.t+gH);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  const lg=ctx.createLinearGradient(0,0,W,0);
+  lg.addColorStop(0,'#ff6b9d');lg.addColorStop(1,'#c44dff');
+  ctx.strokeStyle=lg;ctx.lineWidth=2.5;ctx.setLineDash([]);
+  ctx.beginPath();list.forEach((w,i)=>i===0?ctx.moveTo(xOf(i),yOf(w.val)):ctx.lineTo(xOf(i),yOf(w.val)));ctx.stroke();
+  list.forEach((w,i)=>{ctx.beginPath();ctx.arc(xOf(i),yOf(w.val),4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#ff6b9d';ctx.lineWidth=2;ctx.stroke();});
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='10px sans-serif';ctx.textAlign='right';
+  [mn+2,mx-2].forEach(v=>ctx.fillText(v.toFixed(0),p.l-4,yOf(v)+4));
+}
+
+const COACH={
+  weekly:()=>{const wd=getWeekDates(),ww=data.workouts.filter(w=>wd.includes(w.date));const min=ww.reduce((s,w)=>s+w.min,0),types=[...new Set(ww.map(w=>w.type))];if(!ww.length)return`이번 주 아직 운동 기록이 없네요! 😅\n\n오늘부터 시작해봐요!\n가벼운 걷기 20분도 훌륭한 시작이에요 🚶✨`;return`📊 이번 주 분석 결과\n\n🏅 운동 횟수: ${ww.length}회\n⏱️ 총 시간: ${min}분 (평균 ${Math.round(min/7)}분/일)\n🏃 종류: ${types.join(', ')}\n\n${ww.length>=5?'🔥 완벽해요! 이 페이스가 최고예요!':ww.length>=3?'👍 잘하고 있어요! 조금만 더!':'💪 시작이 반이에요! 내일도 화이팅!'}`;},
+  next:()=>{const last=data.workouts[0]?.type;const recs={수영:'오늘은 근력 운동 어때요? 수영+근력 조합은 최고예요! 💪',러닝:'러닝 다음엔 요가나 걷기로 회복해요 🧘',근력:'유산소 차례예요! 러닝이나 수영을 추천해요 🏃',등산:'등산 후에는 가벼운 걷기로 회복해봐요 🚶',걷기:'걷기를 꾸준히 했다면 러닝에 도전해봐요! 🏃'};return`📝 다음 운동 추천\n\n${recs[last]||'오늘 30분 걷기부터 시작해봐요! 🚶✨'}\n\n💡 이상적인 조합:\n유산소 3회 + 근력 2회/주`;},
+  waist:()=>{const cur=data.waist.slice(-1)[0],goal=data.goal;let m=`📏 허리 관리 핵심 팁\n\n`;if(cur&&goal){const d=(cur.val-goal).toFixed(1);m+=d>0?`목표까지 ${d}cm! 할 수 있어요 🎯\n\n`:`목표 달성! 🎉 유지가 핵심이에요!\n\n`;}return m+`🔥 코어 운동 매일 10분\n💧 물 2L 이상 필수\n🥗 당분·나트륨 줄이기\n🚶 식후 10분 걷기\n😴 숙면 7시간 (지방 분해 핵심!)`;},
+  motivation:()=>{const total=data.workouts.length;const msgs=[`총 ${total}번의 운동! 정말 대단해요! 🔥\n\n"오늘의 땀이 내일의 나를 만든다"\n지금 이 순간이 미래를 바꾸고 있어요! 💫`,`지금 이 순간 당신은 성장하고 있어요! 🌱\n\n완벽하지 않아도 괜찮아요.\n어제보다 조금만 더 나아지면 충분해요! ✨`,`운동은 나 자신에게 주는 최고의 선물! 🎁\n\n3개월 후 달라진 나를 상상해봐요 🚀\n지금 바로 신발 끈을 묶어요! 💪`];return msgs[total%msgs.length];},
+  core:()=>`💪 오늘의 코어 루틴\n\n매일 10~15분으로 충분해요!\n\n1️⃣ 플랭크 30초 × 3세트\n2️⃣ 데드버그 10회 × 3세트\n3️⃣ 버드독 10회 × 3세트\n4️⃣ 힙브릿지 15회 × 3세트\n5️⃣ 크런치 20회 × 2세트\n\n💡 호흡 절대 멈추지 말고\n코어에 힘주면서 천천히! 🌬️`,
+  diet:()=>`🥗 오늘의 식단 팁\n\n🍚 통곡물 위주 탄수화물\n🥩 단백질 체중×1.2g 이상\n🥦 채소 매끼 한 주먹\n🚫 액상과당, 트랜스지방 NO\n💧 아침 기상 후 물 한 컵\n\n⏰ 타이밍도 중요해요!\n운동 전 1-2시간: 가볍게\n운동 후 30분 내: 단백질 섭취 💪`
+};
+
+function getCoachAdvice(type){const fn=COACH[type];if(!fn)return;document.getElementById('coach-msg').textContent=fn();}
+
+function copyCoachPrompt(){
+  const wd=getWeekDates(),ww=data.workouts.filter(w=>wd.includes(w.date));
+  const lw=data.waist.slice(-1)[0],tc=data.checks[today()]||{};
+  const prompt=`[RARA FIT 운동 데이터 기반 맞춤 코칭 요청]\n\n📅 오늘: ${today()}\n🏋️ 이번 주 운동: ${ww.length}회\n⏱️ 총 운동 시간: ${ww.reduce((s,w)=>s+w.min,0)}분\n🏃 운동 종류: ${[...new Set(ww.map(w=>w.type))].join(', ')||'없음'}\n📏 최근 허리둘레: ${lw?lw.val+'cm':'미기록'}\n🎯 목표 허리둘레: ${data.goal?data.goal+'cm':'미설정'}\n💧 물 2L: ${tc.water?'✅':'❌'} | 🚫 당 줄이기: ${tc.sugar?'✅':'❌'}\n🔥 코어: ${tc.core?'✅':'❌'} | 😴 숙면: ${tc.sleep?'✅':'❌'}\n\n위 데이터를 바탕으로 개인화된 운동 및 식단 코칭을 한국어로 해줘. 구체적이고 실천 가능한 조언 위주로 부탁해!`;
+  if(navigator.clipboard){navigator.clipboard.writeText(prompt).then(()=>showToast('📋 Claude 프롬프트 복사 완료!'));}
+  else{showToast('브라우저에서 열어주세요');}
+}
+
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+load(); buildFilters(); renderHome();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
